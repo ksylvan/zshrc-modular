@@ -202,14 +202,16 @@ fi'
             unset _npm_host
             ;;
         win)
+            # Windows OpenSSH can omit the user PATH from remote sessions.
+            local _win_path_cmd='set "PATH=%PATH%;%USERPROFILE%\scoop\shims;%LOCALAPPDATA%\Microsoft\WindowsApps"'
             for _win_host in $win_hosts; do
                 _win_host=$(_validated_hostname $_win_host)
                 if [[ -z "$_win_host" ]]; then
                     continue
                 fi
                 echo "${COLOR_GREEN}Updating Windows packages on $_win_host${COLOR_RESET}"
-                ssh $_win_host "scoop update && scoop status && scoop update *"
-                ssh $_win_host "winget upgrade"
+                ssh $_win_host "$_win_path_cmd && scoop update && scoop status && scoop update *"
+                ssh $_win_host "$_win_path_cmd && winget upgrade"
                 echo "Done"
                 echo ""
             done

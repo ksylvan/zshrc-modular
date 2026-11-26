@@ -232,7 +232,7 @@ function _fabric_custom() {
 
     if [ "$is_win" = "true" ]; then
         echo "Running custom fabric update script on Windows host $host"
-        ssh "$host" 'cd src\custom-fabric && git pull && pwsh -nop .\update-fabric.ps1'
+        ssh "$host" 'set "PATH=%PATH%;%USERPROFILE%\scoop\shims;%LOCALAPPDATA%\Microsoft\WindowsApps" && cd src\custom-fabric && git pull && pwsh -nop .\update-fabric.ps1'
     else
         echo "Running custom fabric update script on host $host"
         ssh "$host" 'cd src/custom-fabric && git pull && ./update-fabric.sh'

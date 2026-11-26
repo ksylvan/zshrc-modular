@@ -33,10 +33,10 @@ function _fabric_setup() {
     local is_win="$(_is_windows_host $host)"
 
     local shell_prompt='\\$ '
-    local fabric_cmd='~/go/bin/fabric'
+    local fabric_cmd='fabric'
     if [ "$is_win" = "true" ]; then
         shell_prompt='>'
-        fabric_cmd='fabric'
+        fabric_cmd='set "PATH=%PATH%;%USERPROFILE%\go\bin" && fabric'
     fi
 
     # After purging patterns, first-time setup is triggered
@@ -46,7 +46,7 @@ log_user 0
 set timeout -1
 spawn ssh $host
 expect "$shell_prompt"
-send "fabric -S\r"
+send -- [format "%s\r" {${fabric_cmd} -S}]
 # Patterns: Git Repo Url prompt (accept default)
 expect ":"
 send "\r"

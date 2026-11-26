@@ -78,10 +78,13 @@ function _run_go_on_host() {
     local remote_dir="$2"
     shift 2
 
-    echo Running ssh "$host" "cd \"${remote_dir}\" && go ${@}"
     if [ "$is_win" = "true" ]; then
-        ssh "$host" "cd \"${remote_dir}\" && go ${@}"
+        # Windows OpenSSH can omit the user PATH from remote sessions.
+        local win_path_cmd='set "PATH=%PATH%;%ProgramFiles%\Go\bin;%USERPROFILE%\scoop\shims;%USERPROFILE%\go\bin"'
+        echo Running ssh "$host" "$win_path_cmd && cd \"${remote_dir}\" && go ${@}"
+        ssh "$host" "$win_path_cmd && cd \"${remote_dir}\" && go ${@}"
     else
+        echo Running ssh "$host" "cd \"${remote_dir}\" && go ${@}"
         local remote_shell="$(ssh $host 'echo $SHELL')"
         if [ "$remote_shell" = "/bin/zsh" ]; then
             ssh "$host" "cd \"${remote_dir}\" && PATH=/usr/local/bin:\$PATH:/opt/homebrew/bin && go ${@}"
